@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.qljiange.context-insights",
+  "name": "Context Insights",
+  "version": "1.4.1",
+  "description": "PI-Desktop port of dsh-context: shows what the agent is carrying, how it got there and how it uses it. Six KPI cards, a 7-day chart, an 8-week activity heatmap, an eight-category token split, a timing split, project/skill/tool/command rankings and a searchable session list with last-message preview, all from local records with a custom date range. The same dashboard also opens as a sidebar view in the work panel.",
+  "main": "main.js",
+  "ui": {
+    "panel": "renderer/index.html",
+    "width": 1200,
+    "height": 860,
+    "title": {
+      "en": "Context Insights",
+      "zh-CN": "上下文洞察"
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "id": "context-insights.open",
+        "title": "Context Insights: Open insights page",
+        "keywords": ["context", "insights", "tokens", "上下文", "洞察", "用量"]
+      },
+      {
+        "id": "context-insights.session",
+        "title": "Context Insights: Open this session's context",
+        "keywords": ["context", "session", "上下文", "会话"]
+      },
+      {
+        "id": "context-insights.view",
+        "title": "Context Insights: Open sidebar view",
+        "keywords": ["context", "sidebar", "view", "上下文", "侧边", "侧栏"]
+      }
+    ],
+    "views": [
+      {
+        "id": "context",
+        "title": {
+          "en": "Context Insights",
+          "zh-CN": "上下文洞察"
+        },
+        "icon": "target",
+        "entry": "renderer/view.html",
+        "order": 30
+      }
+    ],
+    "agentTools": [
+      {
+        "name": "context_report",
+        "description": "Report PI-Desktop context use from the same aggregation the Context Insights panel shows: billed tokens, cache hit rate, cost, context pressure, composition split, tool call counts, command executions, subagent roster and compaction events. Returns numbers and names, never message text.",
+        "risk": "low",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "scope": {
+              "description": "active for the current session, session with sessionId, or all for the cross-session page.",
+              "enum": ["active", "session", "all"],
+              "type": "string"
+            },
+            "sessionId": {
+              "description": "Session id or its 8-character prefix. Used when scope is session.",
+              "type": "string"
+            },
+            "since": {
+              "description": "Window start for scope all: ISO date or shorthand such as 7d, 30d, 12w.",
+              "type": "string"
+            },
+            "groupBy": {
+              "description": "Which ranking to expand: tool, file, command, agent or session. Defaults to tool.",
+              "enum": ["tool", "file", "command", "agent", "session"],
+              "type": "string"
+            },
+            "limit": {
+              "description": "Rows in the expanded ranking (default 10, max 25).",
+              "type": "number"
+            }
+          }
+        }
+      }
+    ],
+    "settings": [
+      {
+        "key": "defaultRange",
+        "title": "Default insights range",
+        "description": "Range the insights page opens with.",
+        "type": "select",
+        "default": "7d",
+        "enum": [
+          { "label": "Today", "value": "today" },
+          { "label": "Last 7 days", "value": "7d" },
+          { "label": "Last 30 days", "value": "30d" },
+          { "label": "All", "value": "all" }
+        ],
+        "scope": "plugin"
+      },
+      {
+        "key": "showPreview",
+        "title": "Show short content previews (system prompt, tool arguments, tool results)",
+        "description": "Off keeps every number but sends no text to the panel. Previews are read locally and truncated.",
+        "type": "boolean",
+        "default": true,
+        "scope": "plugin"
+      },
+      {
+        "key": "previewChars",
+        "title": "Preview length in characters (200-2000)",
+        "type": "number",
+        "default": 600,
+        "scope": "plugin"
+      },
+      {
+        "key": "contextWindowFallback",
+        "title": "Context window to assume when the model record has none (tokens)",
+        "type": "number",
+        "default": 131072,
+        "scope": "plugin"
+      }
+    ]
+  },
+  "permissions": ["ui.panel", "ui.view", "agent.tool.register"],
+  "i18n": {
+    "en": {
+      "name": "Context Insights",
+      "description": "A local dashboard for what the agent carries: cross-session usage, per-session context composition, the per-request timeline, context events, file activity, command executions and the subagent roster. Opens as a panel or as a sidebar view in the work panel.",
+      "safetyNotes": "Reads PI-Desktop's own local records only (session transcripts, the app database) and is read-only. No network requests, no writes outside the plugin's own data directory, no credentials."
+    },
+    "zh-CN": {
+      "name": "上下文洞察",
+      "description": "本地上下文仪表盘：跨会话用量、单会话上下文组成、逐请求时间线、上下文事件、文件活动、命令执行与子智能体名册。可打开为独立面板，也可作为右侧工作面板的侧边视图。",
+      "safetyNotes": "只读取 PI-Desktop 本地记录（会话转录与宿主数据库），全程只读。不发起网络请求，不在插件数据目录之外写入，不读取凭据。"
+    }
+  },
+  "author": "qljiange",
+  "license": "MIT",
+  "homepage": "https://github.com/qljiange/pi-context-insights",
+  "engines": {
+    "piDesktop": ">=0.2.0"
+  },
+  "categories": ["productivity", "developer-tools"],
+  "changelog": "1.4.1: The daily chart draws at its real pixel width, so bars and labels keep their size in a narrow view, and it redraws when the view resizes. The four ranking cards label their header numbers with units. 1.4.0: The dashboard opens as a sidebar view in the work panel, next to the built-in views, and the new Context Insights: Open sidebar view command reveals it. The view wraps its toolbar instead of clipping it, and the daily chart thins its axis labels so they never overlap. 1.3.1: Tools, file activity and command executions fold to ten rows with a Show more / Show less button; the fold resets when you switch session. 1.3.0: DNA mode flattens the live context into one row per item in model read order (position, category, tool name, step, token cost) with click-through to that exact message; the timeline gains a step/turn switch backed by real turn ids from the app database. 1.2.0: Session page rebuilt as a two-column dashboard — context statistics with four tiles and four mini rows, token statistics with cache hit, six-row timing split with a chronological model/tool strip, current-context meter, timeline footer, and a context browser with item counts, per-category delta and a current/previous switch. 1.1.0: Insights parity pass — six KPI cards, 7/30-day chart, 8-week heatmap with labels and a tokens/sessions switch, eight-category token split, timing split, project and skill rankings, searchable session list with last-message preview, project chips, archived toggle, sort switch, custom date range. 1.0.0: First release.",
+  "safetyNotes": "Reads only PI-Desktop's local records: session transcripts under the app data directory and the app database, both opened read-only. Message text leaves the plugin process only as a truncated preview, and only while the showPreview setting is on. No network, no credentials, no writes outside the plugin's own data directory, and no host control operations.",
+  "activationEvents": ["onCommand:context-insights.open", "onCommand:context-insights.session", "onCommand:context-insights.view", "onStartup"]
+}

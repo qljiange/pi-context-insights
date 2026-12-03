@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="pi-plugin-chrome" content="v3" />
+    <title>Context Insights</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body data-booting="true">
+    <header class="topbar">
+      <div class="brand">
+        <span class="pulse" aria-hidden="true"></span>
+        <h1 id="appTitle">Context Insights</h1>
+        <button id="settingsBtn" class="ghost-btn" title="Settings">&#9881; <span id="settingsLabel">Settings</span></button>
+      </div>
+      <nav class="tabs" role="tablist">
+        <button class="tab is-active" data-view="insights" role="tab" aria-selected="true">Insights</button>
+        <button class="tab" data-view="session" role="tab" aria-selected="false">Session</button>
+      </nav>
+      <div class="toolbar">
+        <div class="range-display" id="rangeDisplay">—</div>
+        <div class="segmented" id="rangeGroup" role="group">
+          <button data-range="today">Today</button>
+          <button data-range="7d" class="is-active">7D</button>
+          <button data-range="30d">30D</button>
+          <button data-range="all">All</button>
+        </div>
+        <div class="custom-range" id="customRange">
+          <input id="rangeFrom" type="date" aria-label="From" />
+          <span>→</span>
+          <input id="rangeTo" type="date" aria-label="To" />
+          <button id="rangeApply" class="ghost-btn">Apply</button>
+        </div>
+        <button id="refreshBtn" class="icon-btn" title="Refresh (R)" aria-label="Refresh">&#8635;</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="view-insights" class="view">
+        <div class="kpis" id="kpis"></div>
+
+        <div class="grid grid-charts">
+          <article class="card">
+            <div class="card-head"><h2 id="dailyTitle">Last 7 days</h2><span class="sub" id="dailySub"></span></div>
+            <div class="chart" id="dailyChart"></div>
+            <div class="legend">
+              <span><i style="background:var(--c-system)"></i><span data-i18n="inTok">Input</span></span>
+              <span><i style="background:var(--accent)"></i><span data-i18n="outTok">Output</span></span>
+              <span class="note" data-i18n="costNote">Cost covers priced models only</span>
+            </div>
+          </article>
+          <article class="card">
+            <div class="card-head">
+              <h2 data-i18n="activity">Activity</h2>
+              <div class="seg" id="heatMode">
+                <button data-mode="tokens" class="is-active" data-i18n="byTokens">Tokens</button>
+                <button data-mode="sessions" data-i18n="bySessions">Sessions</button>
+              </div>
+              <span class="pill" id="heatPill"></span>
+            </div>
+            <div class="heat-wrap">
+              <div class="heat-months" id="heatMonths"></div>
+              <div class="heat-body">
+                <div class="heat-weekdays" id="heatWeekdays"></div>
+                <div class="heat" id="heatmap"></div>
+              </div>
+            </div>
+            <div class="heat-legend">
+              <span data-i18n="less">Less</span>
+              <i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i>
+              <span data-i18n="more">More</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid grid-2">
+          <article class="card">
+            <div class="card-head"><h2 data-i18n="tokenStats">Token statistics</h2><span class="sub" data-i18n="estimated">estimated</span></div>
+            <div class="donut" id="compositionDonut"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2 data-i18n="timingStats">Timing</h2><span class="sub" id="timingSub"></span></div>
+            <div class="donut" id="timingDonut"></div>
+          </article>
+        </div>
+
+        <div class="grid grid-4">
+          <article class="card">
+            <div class="card-head"><h2 data-i18n="projects">Projects</h2><span class="sub" id="projectsSub"></span></div>
+            <div class="ranks" id="projectRanks"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2 data-i18n="skills">Skills</h2><span class="sub" id="skillsSub"></span></div>
+            <div class="ranks" id="skillRanks"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2 data-i18n="toolCalls">Tool calls</h2><span class="sub" id="toolsSub"></span></div>
+            <div class="ranks" id="toolRanks"></div>
+          </article>
+          <article class="card">
+            <div class="card-head"><h2 data-i18n="commands">Commands</h2><span class="sub" id="commandsSub"></span></div>
+            <div class="ranks" id="commandRanks"></div>
+          </article>
+        </div>
+
+        <article class="card">
+          <div class="card-head">
+            <h2 data-i18n="sessions">Sessions</h2>
+            <div class="filters">
+              <input id="sessionSearch" type="search" placeholder="Search title, project or last message" />
+              <label class="check"><input id="showArchived" type="checkbox" checked /><span data-i18n="showArchived">Archived</span></label>
+              <div class="seg" id="sessionSort">
+                <button data-sort="recent" class="is-active" data-i18n="sortRecent">Recent</button>
+                <button data-sort="tokens" data-i18n="sortTokens">Tokens</button>
+                <button data-sort="context" data-i18n="sortContext">Context</button>
+              </div>
+            </div>
+          </div>
+          <div class="chips" id="projectChips"></div>
+          <div class="session-list" id="sessionCards"></div>
+        </article>
+      </section>
+
+      <section id="view-session" class="view hidden">
+        <article class="card picker">
+          <div class="card-head">
+            <h2 data-i18n="pickSession">Session</h2>
+            <div class="filters">
+              <input id="pickerSearch" type="search" placeholder="Filter sessions" />
+              <select id="sessionSelect" aria-label="Session"></select>
+            </div>
+          </div>
+        </article>
+        <div class="session-body" id="sessionBody"></div>
+      </section>
+    </main>
+
+    <aside id="preview" class="preview hidden" aria-live="polite">
+      <div class="preview-head">
+        <h3 id="previewTitle">Preview</h3>
+        <button id="previewClose" class="icon-btn" aria-label="Close">&#10005;</button>
+      </div>
+      <div class="preview-body" id="previewBody"></div>
+    </aside>
+
+    <aside id="settings" class="preview hidden" aria-live="polite">
+      <div class="preview-head">
+        <h3 id="settingsTitle">Settings</h3>
+        <button id="settingsClose" class="icon-btn" aria-label="Close">&#10005;</button>
+      </div>
+      <div class="preview-body" id="settingsBody"></div>
+    </aside>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="panel.js"></script>
+  </body>
+</html>
